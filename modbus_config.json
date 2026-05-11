@@ -1,0 +1,13 @@
+{
+  "port": "COM6",
+  "baud": "38400",
+  "data": "8",
+  "parity": "O",
+  "stop": "1",
+  "filter_mode": "include",
+  "filter_keys": [],
+  "type_config": {},
+  "notes": {},
+  "theme": "dark",
+  "trend_curves": []
+}
