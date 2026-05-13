@@ -26,10 +26,10 @@ class FilterManagerDialog(tk.Toplevel):
         mode_var = tk.StringVar(value=self.app.filter_mode)
         ttk.Radiobutton(self, text="包含", variable=mode_var, value='include').pack(pady=2)
         ttk.Radiobutton(self, text="排除", variable=mode_var, value='exclude').pack(pady=2)
+
         def apply_mode():
             self.app.filter_mode = mode_var.get()
-            self.app._clear_tree()
-        ttk.Button(self, text="应用模式", command=apply_mode).pack(pady=5)
+            messagebox.showinfo("提示", "过滤模式已更改，新数据将按规则显示，历史数据已保留。")
 
     def _refresh(self):
         for row in self.tree.get_children(): self.tree.delete(row)

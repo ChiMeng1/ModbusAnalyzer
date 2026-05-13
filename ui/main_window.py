@@ -153,6 +153,7 @@ class MainWindow:
         menu.add_command(label="清空统计数据", command=self._clear_stats)
         menu.add_separator()
         menu.add_command(label="退出", command=self.root.quit)
+        menu.add_command(label="导出备注列表 (CSV)", command=self._save_notes_list)
 
     def _build_view_menu(self, menu):
         menu.add_command(label="串口配置", command=lambda: SerialConfigDialog(self.root, self.reader, self))
@@ -538,8 +539,8 @@ class MainWindow:
             self.filter_mode = mode
             self.filter_keys.clear()
         self.filter_keys.add((addr, func))
-        self._clear_tree()
-        messagebox.showinfo("过滤", f"已添加过滤条件：0x{addr:04X}:0x{func:02X}，模式={mode}")
+        messagebox.showinfo("过滤",
+                            f"已添加过滤条件：0x{addr:04X}:0x{func:02X}，模式={mode}\n新数据将按此规则显示，历史数据已保留。")
 
     def _mark_color(self, color):
         sel = self.tree.selection()
@@ -629,6 +630,21 @@ class MainWindow:
             for row_id in self.tree.get_children():
                 f.write(','.join(str(c) for c in self.tree.item(row_id)['values']) + '\n')
         messagebox.showinfo("保存", "解析数据已保存")
+
+    def _save_notes_list(self):
+        """导出所有已备注的寄存器地址、功能码及备注"""
+        if not self.notes:
+            messagebox.showinfo("提示", "当前没有任何备注数据。")
+            return
+        file = filedialog.asksaveasfilename(defaultextension=".csv", filetypes=[("CSV文件", "*.csv")])
+        if not file:
+            return
+        with open(file, 'w', encoding='utf-8-sig') as f:
+            f.write("寄存器起始地址,功能码,备注\n")
+            for (addr, func), note in sorted(self.notes.items()):
+                if note.strip():  # 只导出非空备注
+                    f.write(f"0x{addr:04X},0x{func:02X},{note}\n")
+        messagebox.showinfo("导出", "备注列表已导出。")
 
     def _save_stats(self):
         file = filedialog.asksaveasfilename(defaultextension=".csv")
